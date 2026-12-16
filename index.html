@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vértice — Pronósticos Inteligentes y Recompensas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        apex: {
+                            bg: '#090d16',
+                            surface: '#111827',
+                            card: '#1a2234',
+                            border: '#263147',
+                            green: '#10b981',
+                            greenHover: '#059669',
+                            accent: '#38bdf8',
+                            gold: '#f59e0b',
+                            danger: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.11), transparent 36%),
+                radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.10), transparent 38%);
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.12); }
+            50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.24); }
+        }
+        .vertice-glow {
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.94);
+            backdrop-filter: blur(14px);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #263147;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #384866;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased selection:bg-apex-accent selection:text-white">
+    <div id="toast-container" class="fixed top-20 right-3 sm:right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- PANTALLA DE INICIO DE SESIÓN Y REGISTRO -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-apex-surface/95 backdrop-blur-xl border border-apex-border rounded-[2rem] shadow-2xl overflow-hidden">
+            <div class="p-6 pb-5 text-center bg-gradient-to-b from-indigo-950/70 via-apex-surface to-apex-surface border-b border-apex-border">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-400 via-apex-accent to-emerald-400 flex items-center justify-center mx-auto mb-3 text-slate-950 shadow-lg shadow-indigo-950/60">
+                    <i data-lucide="compass" class="w-7 h-7 stroke-[2.5]"></i>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight text-white">Vérti<span class="text-apex-accent">ce</span></h1>
+                <p class="text-sm text-slate-300 mt-1">Pronósticos dinámicos y recompensas de comunidad</p>
+            </div>
+
+            <div class="grid grid-cols-2 p-1.5 m-6 mb-0 bg-apex-bg rounded-2xl border border-apex-border">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-bold rounded-xl bg-gradient-to-r from-indigo-500 to-apex-accent text-white shadow transition cursor-pointer">
+                    Iniciar Sesión
+                </button>
+                <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-bold rounded-xl text-slate-400 hover:text-white transition cursor-pointer">
+                    Crear Cuenta
+                </button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nombre de usuario
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="login-username" type="text" required autocomplete="username" placeholder="Escribe tu usuario"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green transition text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Contraseña
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Escribe tu contraseña"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green transition text-sm">
+                    </div>
+                </div>
+
+                <p id="auth-error" class="hidden text-xs font-semibold text-red-400 bg-red-950/40 border border-red-800/50 rounded-xl px-3.5 py-2.5"></p>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-emerald-500 hover:from-indigo-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-indigo-950/50 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Entrar a Vértice</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+                </button>
+            </form>
+
+            <form id="register-form" onsubmit="handleRegister(event)" class="hidden p-6 space-y-4">
+                <div>
+                    <label for="reg-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nombre visible
+                    </label>
+                    <input id="reg-name" type="text" required placeholder="Ej. Lucía Navarro"
+                        class="w-full px-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green transition text-sm">
+                </div>
+
+                <div>
+                    <label for="reg-username" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nombre de usuario
+                    </label>
+                    <input id="reg-username" type="text" required placeholder="Ej. lucia_n"
+                        class="w-full px-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green transition text-sm">
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Contraseña
+                    </label>
+                    <input id="reg-password" type="password" required minlength="4" placeholder="Mínimo 4 caracteres"
+                        class="w-full px-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green transition text-sm">
+                </div>
+
+                <p id="register-error" class="hidden text-xs font-semibold text-red-400 bg-red-950/40 border border-red-800/50 rounded-xl px-3.5 py-2.5"></p>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-500 to-emerald-500 hover:from-indigo-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-indigo-950/50 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Crear Cuenta (Empieza en 0 Pts)</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div id="app-view" class="hidden min-h-screen flex flex-col">
+        <header class="sticky top-0 z-40 bg-apex-surface/95 backdrop-blur-xl border-b border-apex-border shadow-lg shadow-black/30">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <button type="button" onclick="setAdminView(false)" class="flex items-center gap-2 text-left group cursor-pointer">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-apex-green to-emerald-400 flex items-center justify-center text-slate-950 shadow-md shadow-emerald-950/50 group-hover:scale-105 transition">
+                            <i data-lucide="compass" class="w-5 h-5 stroke-[2.5]"></i>
+                        </div>
+                        <span class="text-lg sm:text-xl font-black tracking-tight text-white">Vérti<span class="text-apex-green">ce</span></span>
+                    </button>
+                    <span id="sync-status-pill" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-2 h-2 rounded-full bg-apex-green animate-ping"></span>
+                        1 Pt = 1,00 € · En vivo
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2.5">
+                    <div class="flex items-center gap-1.5 sm:gap-2 bg-apex-bg border border-emerald-500/35 rounded-xl px-2.5 sm:px-3.5 py-1.5 shadow-sm">
+                        <i data-lucide="wallet" class="w-4 h-4 text-apex-green shrink-0"></i>
+                        <div class="leading-tight">
+                            <div id="header-points" class="text-xs sm:text-sm font-black text-white">0 Pts</div>
+                            <div id="header-euros" class="text-[10px] sm:text-[11px] font-bold text-apex-green">0,00 €</div>
+                        </div>
+                        <button type="button" onclick="openDepositModal()" title="Recargar saldo"
+                            class="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-apex-green hover:bg-apex-greenHover text-slate-950 text-[11px] font-black shadow-sm transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3 h-3 stroke-[3]"></i>
+                            <span class="hidden sm:inline">Recargar</span>
+                        </button>
+                    </div>
+
+                    <button type="button" id="btn-toggle-admin" onclick="toggleAdminView()"
+                        class="hidden items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span id="admin-toggle-label" class="hidden sm:inline">Modo Admin</span>
+                    </button>
+
+                    <div class="flex items-center gap-2 pl-1">
+                        <div class="hidden lg:block text-right leading-tight">
+                            <div id="header-username" class="text-xs font-bold text-white">Usuario</div>
+                            <div id="header-role-badge" class="text-[10px] font-semibold text-slate-400">Jugador</div>
+                        </div>
+                        <button type="button" onclick="logout()" title="Cerrar sesión"
+                            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold transition cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Salir</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- VISTA DE JUGADOR -->
+        <main id="player-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 pb-28 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 space-y-6">
+                <div class="vertice-glow relative overflow-hidden rounded-[1.5rem] bg-gradient-to-r from-apex-surface via-apex-card to-emerald-950/35 border border-emerald-500/30 p-5 sm:p-6 shadow-xl">
+                    <div class="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-emerald-500/15 blur-2xl"></div>
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 mb-2.5">
+                                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+                                Pronósticos en Vivo · 1 Punto = 1,00 €
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">Juega sencillo o combina cuotas</h2>
+                            <div class="flex flex-wrap items-center gap-2 mt-3 text-xs font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-apex-bg/90 text-slate-200 border border-apex-border">1. Elige tus cuotas</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-apex-green"></i>
+                                <span class="px-2.5 py-1 rounded-lg bg-apex-bg/90 text-slate-200 border border-apex-border">2. Indica puntos</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-apex-green"></i>
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">3. Multiplica y gana</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openDepositModal()" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-apex-green hover:bg-apex-greenHover text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition cursor-pointer active:scale-[0.98]">
+                            <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Pedir Puntos (Bizum / Efectivo)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto pb-1" id="category-filters">
+                    <button type="button" data-cat="ALL" onclick="filterCategory('ALL')" class="cat-btn px-4 py-2 rounded-xl text-xs font-black bg-apex-green text-slate-950 shadow-md shadow-emerald-950/40 transition cursor-pointer shrink-0">
+                        Todos
+                    </button>
+                    <button type="button" data-cat="Fútbol" onclick="filterCategory('Fútbol')" class="cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-apex-surface hover:bg-apex-card text-slate-300 border border-apex-border transition cursor-pointer shrink-0">
+                        ⚽ Fútbol
+                    </button>
+                    <button type="button" data-cat="Baloncesto" onclick="filterCategory('Baloncesto')" class="cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-apex-surface hover:bg-apex-card text-slate-300 border border-apex-border transition cursor-pointer shrink-0">
+                        🏀 Baloncesto
+                    </button>
+                    <button type="button" data-cat="eSports" onclick="filterCategory('eSports')" class="cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-apex-surface hover:bg-apex-card text-slate-300 border border-apex-border transition cursor-pointer shrink-0">
+                        🎮 eSports
+                    </button>
+                    <button type="button" data-cat="Especiales" onclick="filterCategory('Especiales')" class="cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-apex-surface hover:bg-apex-card text-slate-300 border border-apex-border transition cursor-pointer shrink-0">
+                        ⭐ Especiales
+                    </button>
+                </div>
+
+                <div id="events-container" class="space-y-4"></div>
+
+                <section class="bg-apex-surface border border-apex-border rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="history" class="w-5 h-5 text-apex-accent"></i>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white">Mis Pronósticos</h3>
+                        </div>
+                        <span id="my-bets-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-apex-bg text-slate-300 border border-apex-border">0</span>
+                    </div>
+                    <div id="my-bets-list" class="space-y-2.5"></div>
+                </section>
+            </div>
+
+            <div class="lg:col-span-4 space-y-6">
+                <aside class="bg-apex-surface border border-apex-border rounded-2xl p-4 sm:p-5 lg:sticky lg:top-20 shadow-xl">
+                    <div class="flex items-center justify-between pb-3 border-b border-apex-border">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="ticket" class="w-5 h-5 text-apex-green"></i>
+                            <h3 class="text-base font-extrabold text-white">Boleto de Pronóstico</h3>
+                        </div>
+                        <span class="text-[11px] font-bold text-apex-green bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 rounded-md">1 Pt = 1,00 €</span>
+                    </div>
+
+                    <div id="slip-empty" class="py-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-apex-bg border border-apex-border flex items-center justify-center mx-auto mb-3 text-slate-500">
+                            <i data-lucide="mouse-pointer-click" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-300">Selecciona una cuota</p>
+                        <p class="text-xs text-slate-500 mt-1">Toca cualquier opción de los eventos para preparar tu pronóstico.</p>
+                    </div>
+
+                    <form id="slip-form" onsubmit="placeBet(event)" class="hidden pt-4 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span id="slip-type-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                                Apuesta Sencilla
+                            </span>
+                            <button type="button" onclick="clearSlip()" class="text-xs font-bold text-slate-400 hover:text-red-400 transition cursor-pointer">
+                                Vaciar boleto
+                            </button>
+                        </div>
+
+                        <div id="slip-selections-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+
+                        <div class="bg-apex-bg border border-apex-green/50 rounded-xl p-3 flex items-center justify-between text-xs">
+                            <span class="text-slate-300 font-bold" id="slip-odd-label">Cuota total:</span>
+                            <span id="slip-odd" class="text-base font-black text-apex-green">x1.00</span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="slip-stake" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                                    ¿Cuántos puntos juegas?
+                                </label>
+                                <span id="slip-available" class="text-[11px] font-bold text-apex-green">Saldo: 0 Pts</span>
+                            </div>
+                            <input id="slip-stake" type="number" min="0.01" step="0.01" inputmode="decimal" required oninput="updateSlipPreview()" placeholder="Ej. 2.50"
+                                class="w-full px-3.5 py-3 rounded-xl bg-apex-bg border border-apex-border text-white font-black focus:outline-none focus:border-apex-green transition text-base">
+
+                            <div class="grid grid-cols-5 gap-1.5 mt-2">
+                                <button type="button" onclick="setQuickStake(0.5)" class="py-2 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-extrabold text-slate-200 transition cursor-pointer">0.50</button>
+                                <button type="button" onclick="setQuickStake(1)" class="py-2 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-extrabold text-slate-200 transition cursor-pointer">1</button>
+                                <button type="button" onclick="setQuickStake(2.5)" class="py-2 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-extrabold text-slate-200 transition cursor-pointer">2.50</button>
+                                <button type="button" onclick="setQuickStake(5)" class="py-2 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-extrabold text-slate-200 transition cursor-pointer">5</button>
+                                <button type="button" onclick="setMaxStake()" class="py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-extrabold text-apex-green transition cursor-pointer">Todo</button>
+                            </div>
+                        </div>
+
+                        <div id="slip-zero-balance-box" class="hidden bg-amber-950/40 border border-amber-500/40 rounded-xl p-3 text-xs text-amber-200 flex items-center justify-between gap-2">
+                            <span>No tienes puntos disponibles ahora.</span>
+                            <button type="button" onclick="openDepositModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold shrink-0 cursor-pointer">
+                                Pedir Puntos
+                            </button>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-emerald-950/60 via-teal-950/50 to-indigo-950/60 border border-emerald-400/45 rounded-xl p-3.5 space-y-1.5 text-xs shadow-inner">
+                            <div class="flex justify-between text-slate-200">
+                        <div class="bg-emerald-950/35 border border-emerald-500/35 rounded-xl p-3.5 space-y-1.5 text-xs">
+                            <div class="flex justify-between text-slate-300">
+                                <span>Puntos jugados:</span>
+                                <span id="slip-cost-summary" class="font-bold text-white">0 Pts (0,00 €)</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-1.5 border-t border-emerald-500/20">
+                                <span class="font-extrabold text-slate-200">Si aciertas ganas:</span>
+                                <div class="text-right">
+                                    <div id="slip-potential-pts" class="text-base font-black text-apex-green">0,00 Pts</div>
+                                    <div id="slip-potential-eur" class="text-[11px] font-bold text-emerald-300">0,00 €</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-apex-green hover:bg-apex-greenHover text-slate-950 font-black text-sm shadow-lg shadow-emerald-950/50 transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Confirmar Pronóstico</span>
+                        </button>
+                    </form>
+                </aside>
+
+                <section class="bg-apex-surface border border-apex-border rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                            <h3 class="text-base font-extrabold text-white">Pulso de la Comunidad</h3>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25">Tendencias</span>
+                    </div>
+                    <div id="community-pulse-list" class="space-y-3"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- BARRA MÓVIL -->
+        <div id="mobile-quick-slip" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-apex-surface/95 backdrop-blur-xl border-t border-apex-green/50 p-3 shadow-2xl">
+            <div class="max-w-xl mx-auto flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span id="mobile-slip-option" class="text-xs font-black text-white truncate">1 selección</span>
+                        <span id="mobile-slip-odd" class="text-[11px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-apex-green shrink-0">x1.00</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">
+                        Ganas: <strong id="mobile-slip-win" class="text-apex-green">0,00 Pts</strong>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <input id="mobile-slip-stake" type="number" min="0.01" step="0.01" inputmode="decimal" oninput="syncMobileStakeToDesktop()"
+                        class="w-16 px-2 py-2 rounded-xl bg-apex-bg border border-apex-border text-white font-black text-xs text-center">
+                    <button type="button" onclick="submitMobileQuickBet()" class="px-3.5 py-2 rounded-xl bg-apex-green hover:bg-apex-greenHover text-slate-950 font-black text-xs shadow cursor-pointer">
+                        Apostar
+                    </button>
+                    <button type="button" onclick="clearSlip()" class="p-2 rounded-xl bg-apex-bg text-slate-400 hover:text-white cursor-pointer" title="Vaciar">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE ADMINISTRACIÓN -->
+        <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+            <div class="bg-gradient-to-r from-amber-950/40 via-apex-surface to-emerald-950/30 border border-amber-500/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-1.5">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Panel de Control del Administrador</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Pronósticos y recompensas en tiempo real</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                        Crea eventos, ajusta las cuotas manualmente, liquida ganadores al instante y administra puntos o usuarios.
+                    </p>
+                </div>
+                <button type="button" onclick="setAdminView(false)" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-apex-card hover:bg-slate-800 text-white border border-apex-border text-xs sm:text-sm font-bold transition cursor-pointer shrink-0">
+                    <i data-lucide="eye" class="w-4 h-4 text-apex-green"></i>
+                    <span>Ver Vista de Usuario</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-apex-surface p-2 rounded-2xl border border-apex-border">
+                <button type="button" id="admin-tab-create" onclick="switchAdminSection('create')" class="admin-sec-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-apex-green text-slate-950 transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>1. Crear Apuesta</span>
+                </button>
+                <button type="button" id="admin-tab-events" onclick="switchAdminSection('events')" class="admin-sec-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white hover:bg-apex-card transition cursor-pointer">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>2. Apuestas y Cuotas</span>
+                </button>
+                <button type="button" id="admin-tab-users" onclick="switchAdminSection('users')" class="admin-sec-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white hover:bg-apex-card transition cursor-pointer">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>3. Usuarios y Puntos</span>
+                </button>
+            </div>
+
+            <div id="admin-section-create" class="bg-apex-surface border border-apex-border rounded-2xl p-5 sm:p-6">
+                <h3 class="text-lg font-black text-white mb-1">Crear Nueva Apuesta</h3>
+                <p class="text-xs text-slate-400 mb-5">Define el evento, la hora y las opciones con sus cuotas iniciales.</p>
+
+                <form id="create-event-form" onsubmit="handleCreateEvent(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label for="ev-title" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Título del evento
+                            </label>
+                            <input id="ev-title" type="text" required placeholder="Ej. Final Copa — Equipo A vs Equipo B"
+                                class="w-full px-4 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green text-sm">
+                        </div>
+
+                        <div>
+                            <label for="ev-category" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Categoría
+                            </label>
+                            <select id="ev-category" class="w-full px-4 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white focus:outline-none focus:border-apex-green text-sm">
+                                <option value="Fútbol">⚽ Fútbol</option>
+                                <option value="Baloncesto">🏀 Baloncesto</option>
+                                <option value="eSports">🎮 eSports</option>
+                                <option value="Especiales">⭐ Especiales</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ev-time" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Estado / Horario
+                            </label>
+                            <input id="ev-time" type="text" required value="En vivo · Hoy" placeholder="Ej. Hoy 21:00"
+                                class="w-full px-4 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green text-sm">
+                        </div>
+                        <div>
+                            <label for="ev-desc" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Nota breve (opcional)
+                            </label>
+                            <input id="ev-desc" type="text" placeholder="Ej. Se resuelve al final del tiempo reglamentario"
+                                class="w-full px-4 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white placeholder-slate-500 focus:outline-none focus:border-apex-green text-sm">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                Opciones y Cuotas
+                            </label>
+                            <button type="button" onclick="addNewOptionRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-apex-card hover:bg-slate-700 text-xs font-bold text-apex-green border border-apex-border transition cursor-pointer">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Añadir opción</span>
+                            </button>
+                        </div>
+
+                        <div id="new-options-container" class="space-y-2.5">
+                            <div class="grid grid-cols-12 gap-2 option-row">
+                                <input type="text" required placeholder="Opción 1 (Ej. Gana Local)" class="col-span-8 sm:col-span-9 px-3.5 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white text-sm opt-label">
+                                <input type="number" step="0.05" min="1.05" required value="1.90" class="col-span-4 sm:col-span-3 px-3 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-apex-green font-bold text-sm opt-odd">
+                            </div>
+                            <div class="grid grid-cols-12 gap-2 option-row">
+                                <input type="text" required placeholder="Opción 2 (Ej. Gana Visitante)" class="col-span-8 sm:col-span-9 px-3.5 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white text-sm opt-label">
+                                <input type="number" step="0.05" min="1.05" required value="2.10" class="col-span-4 sm:col-span-3 px-3 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-apex-green font-bold text-sm opt-odd">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-400 to-emerald-400 hover:from-indigo-300 hover:to-emerald-300 text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
+                            <i data-lucide="rocket" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Publicar Apuesta</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="admin-section-events" class="hidden space-y-4">
+                <div class="bg-apex-surface border border-apex-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-black text-white">Gestionar Apuestas, Cuotas Manuales y Ganadores</h3>
+                        <p class="text-xs text-slate-400">Edita directamente las cuotas de cada opción, guarda los cambios y marca al ganador para pagar.</p>
+                    </div>
+                </div>
+                <div id="admin-events-list" class="space-y-4"></div>
+            </div>
+
+            <div id="admin-section-users" class="hidden space-y-4">
+                <div class="bg-apex-surface border border-apex-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div class="flex-1">
+                        <h3 class="text-base font-black text-white flex items-center gap-2">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-apex-accent"></i>
+                            <span>Configuración de Bizum para Recargas</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Número mostrado a los usuarios cuando eligen recargar saldo por Bizum.</p>
+                        <div class="mt-3 max-w-xs">
+                            <input id="admin-bizum-input" type="text" placeholder="+34 600 000 000"
+                                class="w-full px-3.5 py-2 rounded-xl bg-apex-bg border border-apex-border text-white text-sm font-semibold focus:outline-none focus:border-apex-green">
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveBizumConfig()" class="px-4 py-2.5 rounded-xl bg-apex-accent hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition cursor-pointer shrink-0">
+                        Guardar Número Bizum
+                    </button>
+                </div>
+
+                <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL DE RECARGA -->
+    <div id="deposit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-apex-surface border border-apex-border rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-apex-border pb-3.5">
+                <div>
+                    <h3 class="text-lg font-black text-white">Recargar Saldo</h3>
+                    <p class="text-xs text-slate-400">1,00 € = 1 Punto · Validación manual por Bizum o Efectivo</p>
+                </div>
+                <button type="button" onclick="closeDepositModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-apex-bg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="deposit-form" onsubmit="handleDepositSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="deposit-amount" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Importe a pagar (€)
+                    </label>
+                    <input id="deposit-amount" type="number" min="0.01" max="5000" step="0.01" inputmode="decimal" required value="10" oninput="updateDepositPreview()"
+                        class="w-full px-4 py-3 rounded-xl bg-apex-bg border border-apex-border text-white font-black text-base focus:outline-none focus:border-apex-green">
+
+                    <div class="grid grid-cols-4 gap-2 mt-2">
+                        <button type="button" onclick="setDepositAmount(5)" class="py-1.5 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-bold text-slate-200 cursor-pointer">5 €</button>
+                        <button type="button" onclick="setDepositAmount(10)" class="py-1.5 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-bold text-slate-200 cursor-pointer">10 €</button>
+                        <button type="button" onclick="setDepositAmount(20)" class="py-1.5 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-bold text-slate-200 cursor-pointer">20 €</button>
+                        <button type="button" onclick="setDepositAmount(50)" class="py-1.5 rounded-lg bg-apex-bg hover:bg-apex-card border border-apex-border text-xs font-bold text-slate-200 cursor-pointer">50 €</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        Método de pago
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-pm="bizum" onclick="selectPaymentMethod('bizum')" class="pm-btn py-2.5 px-3 rounded-xl border border-apex-green bg-emerald-500/15 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-apex-accent"></i>
+                            <span>Bizum</span>
+                        </button>
+                        <button type="button" data-pm="cash" onclick="selectPaymentMethod('cash')" class="pm-btn py-2.5 px-3 rounded-xl border border-apex-border bg-apex-bg text-slate-300 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="banknote" class="w-4 h-4 text-apex-green"></i>
+                            <span>Efectivo</span>
+                        </button>
+                    </div>
+                    <p id="bizum-info-box" class="mt-2.5 text-xs text-sky-300 bg-sky-950/40 border border-sky-700/40 rounded-xl p-3">
+                        Envía el Bizum al número <strong id="bizum-display-phone">+34 600 000 000</strong> y envía la solicitud. El administrador te añadirá los puntos manualmente al comprobarlo.
+                    </p>
+                    <p id="cash-info-box" class="hidden mt-2.5 text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 rounded-xl p-3">
+                        Entrega el importe en <strong>efectivo</strong> y envía la solicitud. El administrador te asignará los puntos manualmente cuando reciba el dinero.
+                    </p>
+                </div>
+
+                <div class="bg-apex-bg border border-apex-border rounded-xl p-3.5 flex items-center justify-between text-xs">
+                    <span class="text-slate-400 font-semibold">Puntos solicitados (asignación manual):</span>
+                    <span id="deposit-points-preview" class="text-base font-black text-apex-green">+10,00 Pts</span>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-apex-green hover:bg-apex-greenHover text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer">
+                    Solicitar Recarga (Validación Manual)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const SESSION_STORAGE_KEY = 'vertice_active_session_user_id';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vertice-d12c6';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyCgNGQJdMgyBfWWHFW1rv0aVjWDEMLdUEc",
+            authDomain: "vertice-d12c6.firebaseapp.com",
+            projectId: "vertice-d12c6",
+            storageBucket: "vertice-d12c6.firebasestorage.app",
+            messagingSenderId: "907399412425",
+            appId: "1:907399412425:web:081a71212299350f26ab18"
+        };
+
+        let db = null;
+        let auth = null;
+        let cloudUser = null;
+        let cloudReady = false;
+        let renderFrameId = null;
+
+        const DEFAULT_USERS = [
+            {
+                id: 'u-aitor',
+                name: 'Aitor',
+                username: 'Aitor',
+                passwordHash: 'ApexMaster#2026',
+                role: 'admin',
+                points: 0,
+                banned: false
+            }
+        ];
+
+        const DEFAULT_EVENTS = [
+            {
+                id: 'ev-101',
+                category: 'Fútbol',
+                title: 'Derbi de la Ciudad — Atlético Norte vs Real Sur',
+                time: 'Hoy · 21:00',
+                description: 'Resultado al final de los 90 minutos más descuento.',
+                status: 'open',
+                winningOptionId: null,
+                createdAtMs: 1700000000101,
+                options: [
+                    { id: 'o-101a', label: 'Atlético Norte', odd: 2.05, volume: 0 },
+                    { id: 'o-101b', label: 'Empate', odd: 3.20, volume: 0 },
+                    { id: 'o-101c', label: 'Real Sur', odd: 2.65, volume: 0 }
+                ]
+            },
+            {
+                id: 'ev-102',
+                category: 'Baloncesto',
+                title: 'Jornada Liga — Halcones vs Titanes',
+                time: 'Mañana · 19:30',
+                description: 'Ganador del encuentro incluyendo prórroga.',
+                status: 'open',
+                winningOptionId: null,
+                createdAtMs: 1700000000102,
+                options: [
+                    { id: 'o-102a', label: 'Halcones', odd: 1.75, volume: 0 },
+                    { id: 'o-102b', label: 'Titanes', odd: 2.15, volume: 0 }
+                ]
+            },
+            {
+                id: 'ev-103',
+                category: 'eSports',
+                title: 'Torneo Vértice — Squad Alpha vs Squad Omega',
+                time: 'En vivo',
+                description: 'Ganador de la serie al mejor de 3 mapas.',
+                status: 'open',
+                winningOptionId: null,
+                createdAtMs: 1700000000103,
+                options: [
+                    { id: 'o-103a', label: 'Squad Alpha', odd: 1.85, volume: 0 },
+                    { id: 'o-103b', label: 'Squad Omega', odd: 2.00, volume: 0 }
+                ]
+            }
+        ];
+
+        let users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+        let events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+        let bets = [];
+        let topupRequests = [];
+        let bizumPhone = '+34 600 000 000';
+        let currentUserId = readPersistedSessionUserId();
+        let currentCategoryFilter = 'ALL';
+        let selectedSelections = [];
+        let isAdminViewActive = false;
+        let selectedPaymentMethod = 'bizum';
+
+        function readPersistedSessionUserId() {
+            try {
+                return sessionStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(SESSION_STORAGE_KEY) || null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function writePersistedSessionUserId(userId) {
+            try {
+                if (userId) {
+                    sessionStorage.setItem(SESSION_STORAGE_KEY, userId);
+                    localStorage.setItem(SESSION_STORAGE_KEY, userId);
+                } else {
+                    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                    localStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+            } catch (_) {}
+        }
+
+        function scheduleRefreshUI() {
+            if (renderFrameId !== null) return;
+            renderFrameId = requestAnimationFrame(() => {
+                renderFrameId = null;
+                refreshUI();
+            });
+        }
+
+        function updateSyncPill(statusText, isOnline = true) {
+            const pill = document.getElementById('sync-status-pill');
+            if (!pill) return;
+            pill.innerHTML = `
+                <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-apex-green' : 'bg-amber-400'}"></span>
+                ${statusText}
+            `;
+        }
+
+        function getPublicCollection(colName) {
+            return collection(db, 'artifacts', appId, 'public', 'data', colName);
+        }
+
+        function getPublicDoc(colName, docId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+        }
+
+        function attachFirestoreListeners() {
+            if (!db) return;
+
+            const handleSnapshotError = (err) => {
+                console.warn('Firestore snapshot error:', err?.code || err);
+                updateSyncPill('Sin permisos en Firestore (revisa Reglas)', false);
+            };
+
+            onSnapshot(getPublicCollection('vertice_users'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                if (list.length > 0) users = list;
+                scheduleRefreshUI();
+            }, handleSnapshotError);
+
+            onSnapshot(getPublicCollection('vertice_events'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => {
+                    const data = d.data();
+                    list.push({
+                        id: d.id,
+                        ...data,
+                        options: (data.options || []).map(opt => ({
+                            ...opt,
+                            odd: Number(opt.odd || 2.0),
+                            volume: Number(opt.volume || 0)
+                        }))
+                    });
+                });
+                list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+                events = list;
+                scheduleRefreshUI();
+            }, handleSnapshotError);
+
+            onSnapshot(getPublicCollection('vertice_bets'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+                bets = list;
+                scheduleRefreshUI();
+            }, handleSnapshotError);
+
+            onSnapshot(getPublicCollection('vertice_topups'), (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+                topupRequests = list;
+                scheduleRefreshUI();
+            }, handleSnapshotError);
+
+            onSnapshot(getPublicDoc('vertice_settings', 'global'), (docSnap) => {
+                if (docSnap.exists() && docSnap.data().bizumPhone) {
+                    bizumPhone = docSnap.data().bizumPhone;
+                    const displayEl = document.getElementById('bizum-display-phone');
+                    if (displayEl) displayEl.textContent = bizumPhone;
+                    const inputEl = document.getElementById('admin-bizum-input');
+                    if (inputEl && document.activeElement !== inputEl) {
+                        inputEl.value = bizumPhone;
+                    }
+                }
+            }, handleSnapshotError);
+        }
+
+        async function seedInitialCloudDocsIfNeeded() {
+            try {
+                const adminRef = getPublicDoc('vertice_users', 'u-aitor');
+                const adminSnap = await getDoc(adminRef);
+                if (!adminSnap.exists()) {
+                    await setDoc(adminRef, DEFAULT_USERS[0]);
+                }
+
+                const settingsRef = getPublicDoc('vertice_settings', 'global');
+                const settingsSnap = await getDoc(settingsRef);
+                const settingsData = settingsSnap.exists() ? settingsSnap.data() : {};
+
+                if (!settingsSnap.exists()) {
+                    await setDoc(settingsRef, { bizumPhone: '+34 600 000 000', seededEvents: false });
+                }
+
+                const existingEventsSnap = await getDocs(getPublicCollection('vertice_events'));
+                const alreadySeeded = Boolean(settingsData && settingsData.seededEvents);
+
+                if (existingEventsSnap.empty && !alreadySeeded) {
+                    await Promise.all(
+                        DEFAULT_EVENTS.map(ev => setDoc(getPublicDoc('vertice_events', ev.id), ev))
+                    );
+                    await setDoc(settingsRef, {
+                        bizumPhone: settingsData.bizumPhone || '+34 600 000 000',
+                        seededEvents: true
+                    }, { merge: true });
+                } else if (!existingEventsSnap.empty && !alreadySeeded) {
+                    await setDoc(settingsRef, { seededEvents: true }, { merge: true });
+                }
+            } catch (err) {
+                console.warn('No se pudieron inicializar documentos base:', err);
+            }
+        }
+
+        async function initCloudSync() {
+            refreshUI();
+            if (!firebaseConfig) {
+                updateSyncPill('Modo local', false);
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    cloudUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    cloudUser = cred.user;
+                }
+
+                if (cloudUser) {
+                    cloudReady = true;
+                    attachFirestoreListeners();
+                    updateSyncPill('1 Pt = 1,00 € · En vivo', true);
+                    seedInitialCloudDocsIfNeeded();
+                }
+            } catch (err) {
+                console.error('Error iniciando sincronización:', err);
+                updateSyncPill('Reconectando...', false);
+            }
+        }
+
+        async function syncUserDoc(userObj) {
+            if (!cloudReady || !cloudUser || !db || !userObj) return;
+            await setDoc(getPublicDoc('vertice_users', userObj.id), userObj);
+        }
+
+        async function syncEventDoc(eventObj) {
+            if (!cloudReady || !cloudUser || !db || !eventObj) return;
+            await setDoc(getPublicDoc('vertice_events', eventObj.id), eventObj);
+        }
+
+        async function syncBetDoc(betObj) {
+            if (!cloudReady || !cloudUser || !db || !betObj) return;
+            await setDoc(getPublicDoc('vertice_bets', betObj.id), betObj);
+        }
+
+        async function syncTopupDoc(topupObj) {
+            if (!cloudReady || !cloudUser || !db || !topupObj) return;
+            await setDoc(getPublicDoc('vertice_topups', topupObj.id), topupObj);
+        }
+
+        function formatEuros(amount) {
+            const num = Number(amount || 0);
+            return num.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function formatPoints(pts) {
+            const num = Number(pts || 0);
+            const clean = Number.isInteger(num) ? num : num.toFixed(2);
+            return `${clean} Pts`;
+        }
+
+        function getCurrentUser() {
+            if (!currentUserId) return null;
+            return users.find(u => u.id === currentUserId) || null;
+        }
+
+        function getEventOptionStats(eventId) {
+            const ev = events.find(e => e.id === eventId);
+            const byOption = {};
+            if (ev && Array.isArray(ev.options)) {
+                ev.options.forEach(opt => {
+                    byOption[opt.id] = { stake: 0, count: 0 };
+                });
+            }
+            let totalStake = 0;
+            let totalVotes = 0;
+            bets.forEach(bet => {
+                const stakeNum = Number(bet.stake || 0);
+                if (Array.isArray(bet.legs) && bet.legs.length > 0) {
+                    bet.legs.forEach(leg => {
+                        if (leg.eventId === eventId) {
+                            totalStake = +(totalStake + stakeNum).toFixed(2);
+                            totalVotes += 1;
+                            if (!byOption[leg.optionId]) byOption[leg.optionId] = { stake: 0, count: 0 };
+                            byOption[leg.optionId].stake = +(byOption[leg.optionId].stake + stakeNum).toFixed(2);
+                            byOption[leg.optionId].count += 1;
+                        }
+                    });
+                } else if (bet.eventId === eventId) {
+                    totalStake = +(totalStake + stakeNum).toFixed(2);
+                    totalVotes += 1;
+                    if (!byOption[bet.optionId]) byOption[bet.optionId] = { stake: 0, count: 0 };
+                    byOption[bet.optionId].stake = +(byOption[bet.optionId].stake + stakeNum).toFixed(2);
+                    byOption[bet.optionId].count += 1;
+                }
+            });
+            return { totalStake, totalVotes, byOption };
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-indigo-950/95 border-indigo-400/50 text-indigo-100'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-xl transition-all ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function renderIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('register-error').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginTab.className = 'py-2.5 text-sm font-bold rounded-lg bg-apex-card text-white shadow transition cursor-pointer';
+                regTab.className = 'py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer';
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+            } else {
+                regTab.className = 'py-2.5 text-sm font-bold rounded-lg bg-apex-card text-white shadow transition cursor-pointer';
+                loginTab.className = 'py-2.5 text-sm font-bold rounded-lg text-slate-400 hover:text-white transition cursor-pointer';
+                regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const errEl = document.getElementById('auth-error');
+
+            const user = users.find(u => u.username.toLowerCase() === usernameInput.toLowerCase());
+            if (!user || user.passwordHash !== passwordInput) {
+                errEl.textContent = 'Usuario o contraseña incorrectos.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (user.banned) {
+                errEl.textContent = 'Tu cuenta ha sido expulsada por el administrador.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+            currentUserId = user.id;
+            writePersistedSessionUserId(user.id);
+            isAdminViewActive = false;
+            selectedSelections = [];
+            showToast(`¡Bienvenido a Vértice, ${user.name}!`, 'success');
+            refreshUI();
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const errEl = document.getElementById('register-error');
+
+            if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                errEl.textContent = 'Ese nombre de usuario ya está en uso.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = {
+                id: 'u-' + Date.now(),
+                name,
+                username,
+                passwordHash: password,
+                role: 'user',
+                points: 0,
+                banned: false
+            };
+
+            users.push(newUser);
+            currentUserId = newUser.id;
+            writePersistedSessionUserId(newUser.id);
+            isAdminViewActive = false;
+            selectedSelections = [];
+            errEl.classList.add('hidden');
+            await syncUserDoc(newUser);
+            showToast(`Cuenta creada con 0 Pts. ¡Bienvenido, ${newUser.name}!`, 'success');
+            refreshUI();
+        }
+
+        function logout() {
+            currentUserId = null;
+            writePersistedSessionUserId(null);
+            isAdminViewActive = false;
+            selectedSelections = [];
+            showToast('Sesión cerrada correctamente.', 'info');
+            refreshUI();
+        }
+
+        function setAdminView(active) {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') return;
+            isAdminViewActive = Boolean(active);
+            refreshUI();
+        }
+
+        function toggleAdminView() {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') return;
+            isAdminViewActive = !isAdminViewActive;
+            refreshUI();
+        }
+
+        function switchAdminSection(section) {
+            ['create', 'events', 'users'].forEach(sec => {
+                const el = document.getElementById(`admin-section-${sec}`);
+                const btn = document.getElementById(`admin-tab-${sec}`);
+                if (el) el.classList.toggle('hidden', sec !== section);
+                if (btn) {
+                    btn.className = sec === section
+                        ? 'admin-sec-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-apex-green text-slate-950 transition cursor-pointer'
+                        : 'admin-sec-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white hover:bg-apex-card transition cursor-pointer';
+                }
+            });
+            renderIcons();
+        }
+
+        function filterCategory(cat) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = btn.dataset.cat === cat
+                    ? 'cat-btn px-4 py-2 rounded-xl text-xs font-black bg-apex-green text-slate-950 shadow-md shadow-emerald-950/40 transition cursor-pointer shrink-0'
+                    : 'cat-btn px-4 py-2 rounded-xl text-xs font-extrabold bg-apex-surface hover:bg-apex-card text-slate-300 border border-apex-border transition cursor-pointer shrink-0';
+            });
+            renderEvents();
+        }
+
+        function getCategoryTheme(category) {
+            const themes = {
+                'Fútbol': {
+                    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                    accentBorder: 'border-l-2 border-l-emerald-400',
+                    hoverBorder: 'hover:border-emerald-500/50',
+                    icon: '⚽'
+                },
+                'Baloncesto': {
+                    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                    accentBorder: 'border-l-2 border-l-amber-400',
+                    hoverBorder: 'hover:border-amber-500/50',
+                    icon: '🏀'
+                },
+                'eSports': {
+                    badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                    accentBorder: 'border-l-2 border-l-sky-400',
+                    hoverBorder: 'hover:border-sky-500/50',
+                    icon: '🎮'
+                },
+                'Especiales': {
+                    badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                    accentBorder: 'border-l-2 border-l-purple-400',
+                    hoverBorder: 'hover:border-purple-500/50',
+                    icon: '⭐'
+                }
+            };
+            return themes[category] || {
+                badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                accentBorder: 'border-l-2 border-l-sky-400',
+                hoverBorder: 'hover:border-sky-500/50',
+                icon: '🔥'
+            };
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-container');
+            if (!container) return;
+            const filtered = currentCategoryFilter === 'ALL'
+                ? events
+                : events.filter(e => e.category === currentCategoryFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-apex-surface border border-apex-border rounded-2xl p-8 text-center text-slate-400 text-sm">No hay eventos disponibles en esta categoría por el momento.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(ev => {
+                const isSettled = ev.status === 'settled';
+                const isLocked = ev.status === 'locked';
+                const theme = getCategoryTheme(ev.category);
+                const statusBadge = isSettled
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">Resuelto</span>`
+                    : isLocked
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Bloqueado</span>`
+                        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-apex-green border border-emerald-500/35"><span class="w-1.5 h-1.5 rounded-full bg-apex-green animate-pulse"></span>Abierto</span>`;
+
+                const optionsHtml = ev.options.map(opt => {
+                    const isSelected = selectedSelections.some(s => s.eventId === ev.id && s.optionId === opt.id);
+                    const isWinner = isSettled && ev.winningOptionId === opt.id;
+                    const disabled = isSettled || isLocked;
+
+                    let btnClasses = 'bg-apex-bg hover:bg-apex-card border-apex-border hover:border-apex-green/60 text-white';
+                    let oddBadgeClasses = 'bg-emerald-500/15 text-apex-green border border-emerald-500/25';
+                    if (isWinner) {
+                        btnClasses = 'bg-emerald-500/20 border-apex-green text-emerald-200 ring-1 ring-apex-green';
+                        oddBadgeClasses = 'bg-apex-green text-slate-950';
+                    } else if (isSelected) {
+                        btnClasses = 'bg-emerald-500/15 border-apex-green text-white ring-1 ring-apex-green shadow-md shadow-emerald-950/30';
+                        oddBadgeClasses = 'bg-apex-green text-slate-950';
+                    } else if (disabled) {
+                        btnClasses = 'bg-apex-bg/60 border-apex-border/50 text-slate-500 cursor-not-allowed';
+                        oddBadgeClasses = 'bg-black/30 text-slate-500';
+                    }
+
+                    return `
+                        <button type="button" ${disabled ? 'disabled' : `onclick="selectOption('${ev.id}', '${opt.id}')"`}
+                            class="group flex items-center justify-between gap-2 px-4 py-3 rounded-xl border text-left transition ${btnClasses} ${disabled ? '' : 'cursor-pointer active:scale-[0.99]'}">
+                            <div class="min-w-0">
+                                <span class="block text-xs sm:text-sm font-bold truncate">${opt.label} ${isWinner ? '🏆' : ''}</span>
+                                ${!disabled ? `<span class="block text-[10px] ${isSelected ? 'text-apex-green font-semibold' : 'text-slate-400 group-hover:text-slate-300'}">${isSelected ? '✓ En tu boleto (toca para quitar)' : 'Toca para añadir'}</span>` : ''}
+                            </div>
+                            <span class="text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg ${oddBadgeClasses} shrink-0">x${Number(opt.odd).toFixed(2)}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <article class="bg-apex-surface border border-apex-border ${theme.accentBorder} ${theme.hoverBorder} rounded-2xl p-4 sm:p-5 space-y-3.5 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                                <span class="px-2.5 py-0.5 rounded-lg border ${theme.badge}">${theme.icon} ${ev.category}</span>
+                                <span>${ev.time}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div>
+                            <h4 class="text-base sm:text-lg font-extrabold text-white">${ev.title}</h4>
+                            ${ev.description ? `<p class="text-xs text-slate-400 mt-0.5">${ev.description}</p>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-${Math.min(ev.options.length, 3)} gap-2.5">
+                            ${optionsHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function selectOption(eventId, optionId) {
+            const user = getCurrentUser();
+            const ev = events.find(e => e.id === eventId);
+            if (!ev || ev.status !== 'open') return;
+            const opt = ev.options.find(o => o.id === optionId);
+            if (!opt) return;
+
+            const exactIdx = selectedSelections.findIndex(s => s.eventId === eventId && s.optionId === optionId);
+            if (exactIdx !== -1) {
+                selectedSelections.splice(exactIdx, 1);
+            } else {
+                const sameEventIdx = selectedSelections.findIndex(s => s.eventId === eventId);
+                const newItem = {
+                    eventId: ev.id,
+                    eventTitle: ev.title,
+                    optionId: opt.id,
+                    optionLabel: opt.label,
+                    odd: Number(opt.odd)
+                };
+                if (sameEventIdx !== -1) selectedSelections[sameEventIdx] = newItem;
+                else selectedSelections.push(newItem);
+            }
+
+            const stakeInput = document.getElementById('slip-stake');
+            if (selectedSelections.length > 0 && stakeInput && (!stakeInput.value || parseDecimalInput(stakeInput.value) <= 0)) {
+                const avail = user ? Number(user.points || 0) : 0;
+                stakeInput.value = avail >= 5 ? 5 : (avail > 0 ? avail : 5);
+            }
+            renderEvents();
+            renderSlip();
+            renderIcons();
+        }
+
+        function removeSelectionFromSlip(eventId) {
+            selectedSelections = selectedSelections.filter(s => s.eventId !== eventId);
+            renderEvents();
+            renderSlip();
+            renderIcons();
+        }
+
+        function clearSlip() {
+            selectedSelections = [];
+            renderEvents();
+            renderSlip();
+            renderIcons();
+        }
+
+        function getCombinedSlipOdd() {
+            if (selectedSelections.length === 0) return 1;
+            return +selectedSelections.reduce((acc, item) => acc * Number(item.odd || 1), 1).toFixed(2);
+        }
+
+        function renderSlip() {
+            const user = getCurrentUser();
+            const emptyBox = document.getElementById('slip-empty');
+            const form = document.getElementById('slip-form');
+            const mobileBar = document.getElementById('mobile-quick-slip');
+            const listEl = document.getElementById('slip-selections-list');
+            if (!emptyBox || !form || !user) return;
+
+            selectedSelections = selectedSelections.filter(sel => {
+                const ev = events.find(e => e.id === sel.eventId);
+                const opt = ev ? ev.options.find(o => o.id === sel.optionId) : null;
+                if (!ev || !opt || ev.status !== 'open') return false;
+                sel.odd = Number(opt.odd);
+                sel.eventTitle = ev.title;
+                sel.optionLabel = opt.label;
+                return true;
+            });
+
+            if (selectedSelections.length === 0) {
+                emptyBox.classList.remove('hidden');
+                form.classList.add('hidden');
+                if (mobileBar) mobileBar.classList.add('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            form.classList.remove('hidden');
+            if (mobileBar) mobileBar.classList.remove('hidden');
+
+            const isCombo = selectedSelections.length > 1;
+            const totalOdd = getCombinedSlipOdd();
+
+            const typeBadge = document.getElementById('slip-type-badge');
+            if (typeBadge) {
+                typeBadge.textContent = isCombo ? `Combinada (${selectedSelections.length} selecciones)` : 'Apuesta Sencilla';
+                typeBadge.className = isCombo
+                    ? 'px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/35'
+                    : 'px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30';
+            }
+
+            if (listEl) {
+                listEl.innerHTML = selectedSelections.map(sel => `
+                    <div class="bg-apex-bg border border-apex-border rounded-xl p-3 flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold text-slate-400 truncate">${sel.eventTitle}</div>
+                            <div class="text-xs sm:text-sm font-black text-white mt-0.5 truncate">${sel.optionLabel}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-xs font-black px-2 py-0.5 rounded-md bg-emerald-500/15 text-apex-green">x${Number(sel.odd).toFixed(2)}</span>
+                            <button type="button" onclick="removeSelectionFromSlip('${sel.eventId}')" class="text-slate-400 hover:text-red-400 p-1 rounded-lg bg-apex-surface transition cursor-pointer" title="Quitar selección">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const oddLabel = document.getElementById('slip-odd-label');
+            if (oddLabel) {
+                oddLabel.textContent = isCombo
+                    ? `Cuota combinada (${selectedSelections.map(s => Number(s.odd).toFixed(2)).join(' × ')}):`
+                    : 'Cuota total:';
+            }
+            document.getElementById('slip-odd').textContent = `x${totalOdd.toFixed(2)}`;
+            document.getElementById('slip-available').textContent = `Saldo: ${formatPoints(user.points)}`;
+
+            const zeroBox = document.getElementById('slip-zero-balance-box');
+            if (zeroBox) zeroBox.classList.toggle('hidden', Number(user.points || 0) > 0);
+
+            const mobOpt = document.getElementById('mobile-slip-option');
+            const mobOdd = document.getElementById('mobile-slip-odd');
+            if (mobOpt) mobOpt.textContent = isCombo ? `Combinada (${selectedSelections.length})` : selectedSelections[0].optionLabel;
+            if (mobOdd) mobOdd.textContent = `x${totalOdd.toFixed(2)}`;
+
+            updateSlipPreview();
+        }
+
+        function setQuickStake(val) {
+            const input = document.getElementById('slip-stake');
+            if (!input) return;
+            input.value = val;
+            updateSlipPreview();
+        }
+
+        function setMaxStake() {
+            const user = getCurrentUser();
+            const input = document.getElementById('slip-stake');
+            if (!user || !input) return;
+            input.value = Math.max(0, Number(user.points || 0));
+            updateSlipPreview();
+        }
+
+        function syncMobileStakeToDesktop() {
+            const mobInput = document.getElementById('mobile-slip-stake');
+            const deskInput = document.getElementById('slip-stake');
+            if (mobInput && deskInput) {
+                deskInput.value = mobInput.value;
+                updateSlipPreview();
+            }
+        }
+
+        function submitMobileQuickBet() {
+            syncMobileStakeToDesktop();
+            placeBet(new Event('submit'));
+        }
+
+        function parseDecimalInput(rawValue) {
+            if (typeof rawValue === 'number') return Number.isFinite(rawValue) ? rawValue : 0;
+            const normalized = String(rawValue || '').trim().replace(',', '.');
+            const parsed = Number(normalized);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function updateSlipPreview() {
+            if (selectedSelections.length === 0) return;
+            const deskInput = document.getElementById('slip-stake');
+            const mobInput = document.getElementById('mobile-slip-stake');
+            const stake = Math.max(0, parseDecimalInput(deskInput ? deskInput.value : 0));
+            if (mobInput && document.activeElement !== mobInput) {
+                mobInput.value = deskInput && deskInput.value !== '' ? deskInput.value : '';
+            }
+            const odd = getCombinedSlipOdd();
+            const potential = +(stake * odd).toFixed(2);
+
+            document.getElementById('slip-cost-summary').textContent = `${formatPoints(stake)} (${formatEuros(stake)})`;
+            document.getElementById('slip-potential-pts').textContent = `${potential.toFixed(2)} Pts`;
+            document.getElementById('slip-potential-eur').textContent = formatEuros(potential);
+
+            const mobWin = document.getElementById('mobile-slip-win');
+            if (mobWin) mobWin.textContent = `${potential.toFixed(2)} Pts`;
+        }
+
+        async function placeBet(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user || selectedSelections.length === 0) return;
+
+            const validatedLegs = [];
+            for (const sel of selectedSelections) {
+                const currentEvent = events.find(ev => ev.id === sel.eventId);
+                const currentOpt = currentEvent ? currentEvent.options.find(o => o.id === sel.optionId) : null;
+                if (!currentEvent || !currentOpt || currentEvent.status !== 'open') {
+                    showToast('Uno de los eventos seleccionados ya no está abierto.', 'error');
+                    renderSlip();
+                    return;
+                }
+                validatedLegs.push({
+                    eventId: currentEvent.id,
+                    eventTitle: currentEvent.title,
+                    optionId: currentOpt.id,
+                    optionLabel: currentOpt.label,
+                    odd: Number(currentOpt.odd),
+                    status: 'pending'
+                });
+            }
+
+            const stake = +parseDecimalInput(document.getElementById('slip-stake').value).toFixed(2);
+            if (!stake || stake < 0.01) {
+                showToast('Introduce una cantidad válida (mínimo 0,01 Pts).', 'error');
+                return;
+            }
+            if (stake > Number(user.points || 0)) {
+                showToast('No tienes suficientes puntos. Puedes pedir recarga por Bizum o Efectivo.', 'error');
+                return;
+            }
+
+            user.points = +(Number(user.points) - stake).toFixed(2);
+            const combinedOdd = +validatedLegs.reduce((acc, leg) => acc * leg.odd, 1).toFixed(2);
+            const potentialPayout = +(stake * combinedOdd).toFixed(2);
+            const isCombo = validatedLegs.length > 1;
+
+            const newBet = {
+                id: 'bet-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                userId: user.id,
+                userName: user.name,
+                isCombo,
+                legs: validatedLegs,
+                eventId: validatedLegs[0].eventId,
+                eventTitle: isCombo ? `Combinada (${validatedLegs.length} pronósticos)` : validatedLegs[0].eventTitle,
+                optionId: validatedLegs[0].optionId,
+                optionLabel: isCombo
+                    ? validatedLegs.map(l => `${l.optionLabel} (x${l.odd.toFixed(2)})`).join(' + ')
+                    : validatedLegs[0].optionLabel,
+                odd: combinedOdd,
+                stake,
+                potentialPayout,
+                status: 'pending',
+                payoutReceived: 0,
+                createdAtMs: Date.now(),
+                createdAt: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            bets.unshift(newBet);
+            document.getElementById('slip-stake').value = '';
+            const mobStake = document.getElementById('mobile-slip-stake');
+            if (mobStake) mobStake.value = '';
+            selectedSelections = [];
+            refreshUI();
+            await Promise.all([syncUserDoc(user), syncBetDoc(newBet)]);
+            showToast(`${isCombo ? 'Combinada' : 'Pronóstico'} registrado: -${formatPoints(stake)} (${formatEuros(stake)}) · Cuota total x${combinedOdd.toFixed(2)}.`, 'success');
+        }
+
+        function renderMyBets() {
+            const user = getCurrentUser();
+            const list = document.getElementById('my-bets-list');
+            const badge = document.getElementById('my-bets-count');
+            if (!user || !list) return;
+
+            const mine = bets.filter(b => b.userId === user.id);
+            if (badge) badge.textContent = String(mine.length);
+
+            if (mine.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no has realizado ningún pronóstico.</p>`;
+                return;
+            }
+
+            list.innerHTML = mine.map(b => {
+                const statusBadge = b.status === 'won'
+                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-emerald-500/20 text-apex-green">Ganada +${Number(b.payoutReceived || 0).toFixed(2)} Pts</span>`
+                    : b.status === 'lost'
+                        ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/15 text-rose-400">No acertada</span>`
+                        : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300">Pendiente</span>`;
+
+                const legsHtml = Array.isArray(b.legs) && b.legs.length > 1
+                    ? `<div class="mt-2 pt-2 border-t border-apex-border/60 space-y-1">
+                        ${b.legs.map(leg => {
+                            const legIcon = leg.status === 'won' ? '✅' : leg.status === 'lost' ? '❌' : '⏳';
+                            return `<div class="flex items-center justify-between text-[11px] text-slate-300">
+                                <span class="truncate pr-2">${legIcon} ${leg.eventTitle}: <strong class="text-white">${leg.optionLabel}</strong></span>
+                                <span class="font-bold text-apex-green shrink-0">x${Number(leg.odd).toFixed(2)}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>`
+                    : '';
+
+                return `
+                    <div class="bg-apex-bg border border-apex-border rounded-xl p-3 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-[11px] text-slate-400 truncate">${b.eventTitle} · ${b.createdAt}</div>
+                                <div class="font-extrabold text-white mt-0.5 truncate">${b.optionLabel} <span class="text-apex-green">(x${Number(b.odd).toFixed(2)})</span></div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        ${legsHtml}
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2 pt-2 border-t border-apex-border/50">
+                            <span>Apostado: <strong class="text-white">${formatPoints(b.stake)}</strong></span>
+                            <span>Premio potencial: <strong class="text-apex-green">${Number(b.potentialPayout).toFixed(2)} Pts</strong></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCommunityPulse() {
+            const list = document.getElementById('community-pulse-list');
+            if (!list) return;
+
+            const openEvents = events.filter(e => e.status === 'open');
+            if (openEvents.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No hay eventos activos en este momento.</p>`;
+                return;
+            }
+
+            const cardsHtml = openEvents.slice(0, 4).map(ev => {
+                const stats = getEventOptionStats(ev.id);
+                let topOption = ev.options[0] || { label: 'Sin opciones', odd: 1.0 };
+                let topPct = 0;
+
+                if (stats.totalVotes > 0 && Array.isArray(ev.options)) {
+                    ev.options.forEach(opt => {
+                        const optVotes = (stats.byOption[opt.id] || { count: 0 }).count;
+                        const pct = Math.round((optVotes / stats.totalVotes) * 100);
+                        if (pct >= topPct) {
+                            topPct = pct;
+                            topOption = opt;
+                        }
+                    });
+                }
+
+                const popularityLabel = stats.totalVotes > 0
+                    ? `${topPct}% de votos · x${Number(topOption.odd).toFixed(2)}`
+                    : `Cuota destacada · x${Number(topOption.odd).toFixed(2)}`;
+
+                return `
+                    <div class="bg-apex-bg/90 border border-apex-border/80 rounded-xl p-3 space-y-2 hover:border-indigo-400/40 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">${ev.category}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${stats.totalVotes} ${stats.totalVotes === 1 ? 'voto' : 'votos'}</span>
+                        </div>
+                        <div class="text-xs font-extrabold text-white line-clamp-1">${ev.title}</div>
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="text-emerald-300 font-bold truncate">🔥 Favorita: ${topOption.label}</span>
+                            <span class="text-slate-300 font-extrabold shrink-0">${popularityLabel}</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 transition-all duration-500" style="width: ${stats.totalVotes > 0 ? Math.max(topPct, 8) : 35}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.innerHTML = cardsHtml;
+        }
+
+        function renderAdminPanel() {
+            const currentAdmin = getCurrentUser();
+            if (!currentAdmin || currentAdmin.role !== 'admin') return;
+
+            const bizumInput = document.getElementById('admin-bizum-input');
+            if (bizumInput && document.activeElement !== bizumInput) bizumInput.value = bizumPhone;
+
+            const eventsList = document.getElementById('admin-events-list');
+            if (eventsList) {
+                eventsList.innerHTML = events.map(ev => {
+                    const isSettled = ev.status === 'settled';
+                    const isLocked = ev.status === 'locked';
+                    const stats = getEventOptionStats(ev.id);
+
+                    let leadingOptionId = null;
+                    let maxVotes = 0;
+                    ev.options.forEach(opt => {
+                        const c = (stats.byOption[opt.id] || { count: 0 }).count;
+                        if (c > maxVotes) {
+                            maxVotes = c;
+                            leadingOptionId = opt.id;
+                        }
+                    });
+
+                    const optionsEditorHtml = ev.options.map(opt => {
+                        const isWinner = isSettled && ev.winningOptionId === opt.id;
+                        const isLeading = !isSettled && maxVotes > 0 && leadingOptionId === opt.id;
+                        const optStats = stats.byOption[opt.id] || { stake: 0, count: 0 };
+                        const votesPct = stats.totalVotes > 0 ? Math.round((optStats.count / stats.totalVotes) * 100) : 0;
+                        const stakePct = stats.totalStake > 0 ? Math.round((optStats.stake / stats.totalStake) * 100) : 0;
+
+                        return `
+                            <div class="bg-apex-bg border ${isWinner ? 'border-apex-green' : isLeading ? 'border-indigo-400/60' : 'border-apex-border'} rounded-xl p-3 space-y-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                                    <input type="text" id="edit-label-${opt.id}" value="${opt.label.replace(/"/g, '&quot;')}"
+                                        class="sm:col-span-6 px-3 py-2 rounded-lg bg-apex-surface border border-apex-border text-white text-xs font-bold">
+                                    <div class="sm:col-span-2 flex items-center gap-1">
+                                        <span class="text-[11px] text-slate-400">Cuota:</span>
+                                        <input type="number" step="0.01" min="1.05" id="edit-odd-${opt.id}" value="${Number(opt.odd).toFixed(2)}"
+                                            class="w-full px-2.5 py-2 rounded-lg bg-apex-surface border border-apex-border text-apex-green font-black text-xs">
+                                    </div>
+                                    <div class="sm:col-span-4 flex items-center justify-end gap-1.5">
+                                        ${!isSettled ? `
+                                            <button type="button" onclick="settleEventWinner('${ev.id}', '${opt.id}')"
+                                                class="w-full py-2 px-3 rounded-lg bg-apex-green hover:bg-apex-greenHover text-slate-950 font-extrabold text-xs transition cursor-pointer">
+                                                Marcar Ganador
+                                            </button>
+                                        ` : (isWinner ? `<span class="text-xs font-black text-apex-green">🏆 Ganador Pagado</span>` : `<span class="text-xs text-slate-500">Cerrada</span>`)}
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5 px-1">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                        <span class="font-extrabold ${isLeading ? 'text-indigo-300' : 'text-slate-300'}">
+                                            ${isLeading ? '🔥 Más votada · ' : ''}Votos: <strong class="text-white">${votesPct}%</strong> (${optStats.count} de ${stats.totalVotes})
+                                        </span>
+                                        <span class="text-slate-400">
+                                            Dinero/Pts jugados: <strong class="text-apex-green">${stakePct}%</strong> (${optStats.stake} Pts)
+                                        </span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                                        <div class="h-full rounded-full ${isLeading ? 'bg-gradient-to-r from-indigo-400 to-emerald-400' : 'bg-slate-500'} transition-all duration-300" style="width: ${votesPct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="bg-apex-surface border border-apex-border rounded-2xl p-4 sm:p-5 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-apex-border pb-3">
+                                <div>
+                                    <span class="text-[11px] font-bold text-apex-accent uppercase">${ev.category} · ${ev.time} · ${stats.totalVotes} votos · Total: ${stats.totalStake} Pts</span>
+                                    <h4 class="text-base font-extrabold text-white">${ev.title}</h4>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${!isSettled ? `
+                                        <button type="button" onclick="toggleLockEvent('${ev.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${isLocked ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-apex-bg text-slate-300 border-apex-border'} cursor-pointer">
+                                            ${isLocked ? 'Desbloquear' : 'Bloquear'}
+                                        </button>
+                                        <button type="button" onclick="saveEventChanges('${ev.id}')" class="px-3 py-1.5 rounded-lg bg-apex-accent hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                                            Guardar Cuotas
+                                        </button>
+                                    ` : `<span class="px-3 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold">Liquidado</span>`}
+                                    <button type="button" onclick="deleteEvent('${ev.id}')" title="Eliminar evento" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="space-y-2">${optionsEditorHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const usersList = document.getElementById('admin-users-list');
+            if (usersList) {
+                const pendingTopups = topupRequests.filter(r => r.status === 'pending');
+                const topupsHtml = `
+                    <div class="md:col-span-2 bg-apex-surface border border-amber-500/30 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm sm:text-base font-extrabold text-white">Solicitudes de Recarga Pendientes (${pendingTopups.length})</h4>
+                            <span class="text-[11px] font-semibold text-amber-300">Aprobar añade los puntos; rechazar no suma nada</span>
+                        </div>
+                        ${pendingTopups.length === 0
+                            ? `<p class="text-xs text-slate-400">No hay solicitudes de recarga pendientes en este momento.</p>`
+                            : `<div class="space-y-2">${pendingTopups.map(req => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-apex-bg border border-apex-border rounded-xl p-3">
+                                    <div class="text-xs">
+                                        <span class="font-extrabold text-white">${req.userName}</span>
+                                        <span class="text-slate-400">(@${req.username}) solicita</span>
+                                        <strong class="text-apex-green">${req.amount} Pts (${formatEuros(req.amount)})</strong>
+                                        <span class="text-slate-400">vía <strong class="uppercase text-slate-200">${req.method}</strong> · ${req.createdAt}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" onclick="approveTopupRequest('${req.id}')" class="px-3 py-1.5 rounded-lg bg-apex-green hover:bg-apex-greenHover text-slate-950 text-xs font-extrabold cursor-pointer">
+                                            Aprobar y Dar Puntos
+                                        </button>
+                                        <button type="button" onclick="rejectTopupRequest('${req.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-extrabold cursor-pointer">
+                                            Rechazar
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}</div>`
+                        }
+                    </div>
+                `;
+
+                usersList.innerHTML = topupsHtml + users.map(u => {
+                    const isSelf = u.id === currentAdmin.id;
+                    return `
+                        <div class="bg-apex-surface border ${u.banned ? 'border-red-500/40 opacity-80' : 'border-apex-border'} rounded-2xl p-4 space-y-3.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="text-sm sm:text-base font-extrabold text-white">${u.name}</h4>
+                                        ${u.role === 'admin'
+                                            ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-400 border border-amber-500/30">ADMINISTRADOR</span>'
+                                            : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-apex-border">USUARIO</span>'}
+                                        ${u.banned ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-red-500/20 text-red-400">EXPULSADO</span>' : ''}
+                                    </div>
+                                    <p class="text-xs text-slate-400">@${u.username}</p>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-black text-apex-green">${formatPoints(u.points)}</div>
+                                    <div class="text-[11px] font-semibold text-slate-400">${formatEuros(u.points)}</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-apex-bg border border-apex-border rounded-xl p-3 space-y-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" onclick="adjustUserPoints('${u.id}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-apex-green text-xs font-extrabold cursor-pointer">+10</button>
+                                    <button type="button" onclick="adjustUserPoints('${u.id}', 50)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-apex-green text-xs font-extrabold cursor-pointer">+50</button>
+                                    <button type="button" onclick="adjustUserPoints('${u.id}', -10)" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-extrabold cursor-pointer">-10</button>
+                                    <button type="button" onclick="adjustUserPoints('${u.id}', -50)" class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-extrabold cursor-pointer">-50</button>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" step="0.01" inputmode="decimal" id="custom-pts-${u.id}" placeholder="Cantidad (ej. 2.50)"
+                                        class="flex-1 px-3 py-1.5 rounded-lg bg-apex-surface border border-apex-border text-white text-xs font-bold">
+                                    <button type="button" onclick="applyCustomPoints('${u.id}', 1)" class="px-3 py-1.5 rounded-lg bg-apex-green hover:bg-apex-greenHover text-slate-950 text-xs font-extrabold cursor-pointer">Dar</button>
+                                    <button type="button" onclick="applyCustomPoints('${u.id}', -1)" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-extrabold cursor-pointer">Quitar</button>
+                                </div>
+                            </div>
+
+                            ${!isSelf ? `
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <button type="button" onclick="toggleAdminRole('${u.id}')"
+                                        class="flex-1 py-2 px-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-xs font-extrabold transition cursor-pointer">
+                                        ${u.role === 'admin' ? 'Quitar Admin' : 'Hacer Admin'}
+                                    </button>
+                                    <button type="button" onclick="toggleBanUser('${u.id}')"
+                                        class="flex-1 py-2 px-3 rounded-xl border ${u.banned ? 'border-emerald-500/30 bg-emerald-500/10 text-apex-green' : 'border-red-500/30 bg-red-500/10 text-red-400'} text-xs font-extrabold transition cursor-pointer">
+                                        ${u.banned ? 'Readmitir' : 'Expulsar'}
+                                    </button>
+                                </div>
+                            ` : `<p class="text-[11px] text-slate-500 italic">Tu cuenta de administrador principal</p>`}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function addNewOptionRow() {
+            const container = document.getElementById('new-options-container');
+            if (!container) return;
+            const count = container.querySelectorAll('.option-row').length + 1;
+            const div = document.createElement('div');
+            div.className = 'grid grid-cols-12 gap-2 option-row';
+            div.innerHTML = `
+                <input type="text" required placeholder="Opción ${count}" class="col-span-8 sm:col-span-9 px-3.5 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-white text-sm opt-label">
+                <input type="number" step="0.05" min="1.05" required value="2.00" class="col-span-4 sm:col-span-3 px-3 py-2.5 rounded-xl bg-apex-bg border border-apex-border text-apex-green font-bold text-sm opt-odd">
+            `;
+            container.appendChild(div);
+        }
+
+        async function handleCreateEvent(e) {
+            e.preventDefault();
+            const title = document.getElementById('ev-title').value.trim();
+            const category = document.getElementById('ev-category').value;
+            const time = document.getElementById('ev-time').value.trim() || 'Próximamente';
+            const description = document.getElementById('ev-desc').value.trim();
+
+            const rows = document.querySelectorAll('#new-options-container .option-row');
+            const options = [];
+            rows.forEach((row, idx) => {
+                const label = row.querySelector('.opt-label').value.trim();
+                const odd = parseDecimalInput(row.querySelector('.opt-odd').value);
+                if (label && odd >= 1.05) {
+                    options.push({
+                        id: 'opt-' + Date.now() + '-' + idx,
+                        label,
+                        odd: +odd.toFixed(2),
+                        baseOdd: +odd.toFixed(2),
+                        volume: 0
+                    });
+                }
+            });
+
+            if (options.length < 2) {
+                showToast('Añade al menos 2 opciones válidas con cuota mínima 1.05.', 'error');
+                return;
+            }
+
+            const newEvent = {
+                id: 'ev-' + Date.now(),
+                category,
+                title,
+                time,
+                description,
+                status: 'open',
+                winningOptionId: null,
+                createdAtMs: Date.now(),
+                options
+            };
+
+            events.unshift(newEvent);
+            document.getElementById('create-event-form').reset();
+            document.getElementById('ev-time').value = 'En vivo · Hoy';
+            refreshUI();
+            await syncEventDoc(newEvent);
+            showToast(`Apuesta "${title}" publicada para todos los usuarios.`, 'success');
+        }
+
+        async function toggleLockEvent(eventId) {
+            const ev = events.find(e => e.id === eventId);
+            if (!ev || ev.status === 'settled') return;
+            ev.status = ev.status === 'locked' ? 'open' : 'locked';
+            refreshUI();
+            await syncEventDoc(ev);
+            showToast(ev.status === 'locked' ? 'Apuesta bloqueada.' : 'Apuesta abierta de nuevo.', 'info');
+        }
+
+        async function saveEventChanges(eventId) {
+            const ev = events.find(e => e.id === eventId);
+            if (!ev || ev.status === 'settled') return;
+
+            ev.options.forEach(opt => {
+                const labelInput = document.getElementById(`edit-label-${opt.id}`);
+                const oddInput = document.getElementById(`edit-odd-${opt.id}`);
+                if (labelInput && labelInput.value.trim()) opt.label = labelInput.value.trim();
+                if (oddInput && parseDecimalInput(oddInput.value) >= 1.05) {
+                    opt.odd = +parseDecimalInput(oddInput.value).toFixed(2);
+                }
+            });
+
+            refreshUI();
+            await syncEventDoc(ev);
+            showToast('Cuotas y opciones guardadas en la nube.', 'success');
+        }
+
+        async function deleteEvent(eventId) {
+            events = events.filter(e => e.id !== eventId);
+            selectedSelections = selectedSelections.filter(s => s.eventId !== eventId);
+            refreshUI();
+            if (cloudReady && cloudUser && db) {
+                await deleteDoc(getPublicDoc('vertice_events', eventId));
+            }
+            showToast('Evento eliminado.', 'info');
+        }
+
+        async function settleEventWinner(eventId, winningOptionId) {
+            const ev = events.find(e => e.id === eventId);
+            if (!ev || ev.status === 'settled') return;
+
+            ev.status = 'settled';
+            ev.winningOptionId = winningOptionId;
+
+            let winnersPaid = 0;
+            const modifiedBets = [];
+            const modifiedUsersMap = new Map();
+
+            bets.forEach(bet => {
+                if (bet.status !== 'pending') return;
+
+                if (Array.isArray(bet.legs) && bet.legs.length > 0) {
+                    let touchesEvent = false;
+                    bet.legs.forEach(leg => {
+                        if (leg.eventId === eventId) {
+                            touchesEvent = true;
+                            leg.status = leg.optionId === winningOptionId ? 'won' : 'lost';
+                        }
+                    });
+                    if (!touchesEvent) return;
+
+                    if (bet.legs.some(l => l.status === 'lost')) {
+                        bet.status = 'lost';
+                        bet.payoutReceived = 0;
+                        modifiedBets.push(bet);
+                    } else if (bet.legs.every(l => l.status === 'won')) {
+                        bet.status = 'won';
+                        const payout = +(Number(bet.stake) * Number(bet.odd)).toFixed(2);
+                        bet.payoutReceived = payout;
+                        modifiedBets.push(bet);
+                        const winnerUser = users.find(u => u.id === bet.userId);
+                        if (winnerUser) {
+                            winnerUser.points = +(Number(winnerUser.points || 0) + payout).toFixed(2);
+                            modifiedUsersMap.set(winnerUser.id, winnerUser);
+                            winnersPaid++;
+                        }
+                    } else {
+                        modifiedBets.push(bet);
+                    }
+                } else if (bet.eventId === eventId) {
+                    if (bet.optionId === winningOptionId) {
+                        bet.status = 'won';
+                        const payout = +(Number(bet.stake) * Number(bet.odd)).toFixed(2);
+                        bet.payoutReceived = payout;
+                        modifiedBets.push(bet);
+                        const winnerUser = users.find(u => u.id === bet.userId);
+                        if (winnerUser) {
+                            winnerUser.points = +(Number(winnerUser.points || 0) + payout).toFixed(2);
+                            modifiedUsersMap.set(winnerUser.id, winnerUser);
+                            winnersPaid++;
+                        }
+                    } else {
+                        bet.status = 'lost';
+                        bet.payoutReceived = 0;
+                        modifiedBets.push(bet);
+                    }
+                }
+            });
+
+            refreshUI();
+            await Promise.all([
+                syncEventDoc(ev),
+                ...modifiedBets.map(b => syncBetDoc(b)),
+                ...Array.from(modifiedUsersMap.values()).map(u => syncUserDoc(u))
+            ]);
+
+            const winOpt = ev.options.find(o => o.id === winningOptionId);
+            showToast(`Evento liquidado (${winOpt ? winOpt.label : 'Ganador'}). Boletos pagados: ${winnersPaid}.`, 'success');
+        }
+
+        async function adjustUserPoints(userId, delta) {
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+            target.points = Math.max(0, +(Number(target.points || 0) + Number(delta)).toFixed(2));
+            refreshUI();
+            await syncUserDoc(target);
+            showToast(`Saldo de ${target.name}: ${formatPoints(target.points)}.`, 'success');
+        }
+
+        async function applyCustomPoints(userId, sign) {
+            const input = document.getElementById(`custom-pts-${userId}`);
+            if (!input) return;
+            const val = Math.abs(parseDecimalInput(input.value));
+            if (!val) {
+                showToast('Escribe una cantidad de puntos primero.', 'error');
+                return;
+            }
+            input.value = '';
+            await adjustUserPoints(userId, sign * val);
+        }
+
+        async function toggleAdminRole(userId) {
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+            target.role = target.role === 'admin' ? 'user' : 'admin';
+            refreshUI();
+            await syncUserDoc(target);
+            showToast(`${target.name} ahora es ${target.role === 'admin' ? 'Administrador' : 'Usuario normal'}.`, 'success');
+        }
+
+        async function toggleBanUser(userId) {
+            const target = users.find(u => u.id === userId);
+            if (!target) return;
+            target.banned = !target.banned;
+            refreshUI();
+            await syncUserDoc(target);
+            showToast(target.banned ? `${target.name} ha sido expulsado.` : `${target.name} ha sido readmitido.`, 'info');
+        }
+
+        async function saveBizumConfig() {
+            const input = document.getElementById('admin-bizum-input');
+            if (!input || !input.value.trim()) return;
+            bizumPhone = input.value.trim();
+            if (cloudReady && cloudUser && db) {
+                await setDoc(getPublicDoc('vertice_settings', 'global'), { bizumPhone });
+            }
+            showToast('Número de Bizum actualizado para todos los usuarios.', 'success');
+        }
+
+        function openDepositModal() {
+            const modal = document.getElementById('deposit-modal');
+            if (!modal) return;
+            document.getElementById('bizum-display-phone').textContent = bizumPhone;
+            updateDepositPreview();
+            modal.classList.remove('hidden');
+            renderIcons();
+        }
+
+        function closeDepositModal() {
+            const modal = document.getElementById('deposit-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setDepositAmount(amt) {
+            document.getElementById('deposit-amount').value = amt;
+            updateDepositPreview();
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method === 'cash' ? 'cash' : 'bizum';
+            document.querySelectorAll('.pm-btn').forEach(btn => {
+                btn.className = btn.dataset.pm === selectedPaymentMethod
+                    ? 'pm-btn py-2.5 px-3 rounded-xl border border-apex-green bg-emerald-500/15 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer'
+                    : 'pm-btn py-2.5 px-3 rounded-xl border border-apex-border bg-apex-bg text-slate-300 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer';
+            });
+            const bizumBox = document.getElementById('bizum-info-box');
+            const cashBox = document.getElementById('cash-info-box');
+            if (bizumBox) bizumBox.classList.toggle('hidden', selectedPaymentMethod !== 'bizum');
+            if (cashBox) cashBox.classList.toggle('hidden', selectedPaymentMethod !== 'cash');
+        }
+
+        function updateDepositPreview() {
+            const amt = Math.max(0, parseDecimalInput(document.getElementById('deposit-amount').value));
+            document.getElementById('deposit-points-preview').textContent = `+${amt.toFixed(2)} Pts`;
+        }
+
+        async function handleDepositSubmit(e) {
+            e.preventDefault();
+            try {
+                const user = getCurrentUser();
+                if (!user) {
+                    showToast('Debes iniciar sesión para solicitar una recarga.', 'error');
+                    return;
+                }
+                const amountInput = document.getElementById('deposit-amount');
+                const amount = parseDecimalInput(amountInput ? amountInput.value : 0);
+                if (!Number.isFinite(amount) || amount < 0.01) {
+                    showToast('Introduce un importe válido mayor que 0 €.', 'error');
+                    return;
+                }
+
+                const requestedPoints = +amount.toFixed(2);
+                const newTopup = {
+                    id: 'topup-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    userId: user.id,
+                    userName: user.name,
+                    username: user.username,
+                    amount: requestedPoints,
+                    method: selectedPaymentMethod,
+                    status: 'pending',
+                    createdAtMs: Date.now(),
+                    createdAt: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+                };
+
+                topupRequests.unshift(newTopup);
+                if (amountInput) amountInput.value = '10';
+                selectPaymentMethod(selectedPaymentMethod);
+                closeDepositModal();
+                refreshUI();
+                await syncTopupDoc(newTopup);
+                const methodLabel = selectedPaymentMethod === 'cash' ? 'Efectivo' : 'Bizum';
+                showToast(`Solicitud de ${requestedPoints} Pts por ${methodLabel} enviada. El administrador te asignará los puntos manualmente.`, 'info');
+            } catch (err) {
+                console.error('Error al solicitar recarga:', err);
+                showToast('Ha ocurrido un error al registrar la solicitud.', 'error');
+            }
+        }
+
+        async function approveTopupRequest(requestId) {
+            const currentAdmin = getCurrentUser();
+            if (!currentAdmin || currentAdmin.role !== 'admin') return;
+            const req = topupRequests.find(r => r.id === requestId && r.status === 'pending');
+            if (!req) return;
+            const targetUser = users.find(u => u.id === req.userId);
+            if (!targetUser) return;
+
+            req.status = 'approved';
+            targetUser.points = +(Number(targetUser.points || 0) + Number(req.amount || 0)).toFixed(2);
+            refreshUI();
+            await Promise.all([syncTopupDoc(req), syncUserDoc(targetUser)]);
+            showToast(`Recarga aprobada: +${req.amount} Pts añadidos a ${targetUser.name}.`, 'success');
+        }
+
+        async function rejectTopupRequest(requestId) {
+            const currentAdmin = getCurrentUser();
+            if (!currentAdmin || currentAdmin.role !== 'admin') return;
+            const req = topupRequests.find(r => r.id === requestId && r.status === 'pending');
+            if (!req) return;
+
+            req.status = 'rejected';
+            refreshUI();
+            await syncTopupDoc(req);
+            showToast(`Solicitud de recarga de ${req.userName} rechazada. No se han añadido puntos.`, 'info');
+        }
+
+        function refreshUI() {
+            const user = getCurrentUser();
+            const authView = document.getElementById('auth-view');
+            const appView = document.getElementById('app-view');
+            if (!authView || !appView) return;
+
+            if (!user || user.banned) {
+                authView.classList.remove('hidden');
+                appView.classList.add('hidden');
+                renderIcons();
+                return;
+            }
+
+            authView.classList.add('hidden');
+            appView.classList.remove('hidden');
+
+            document.getElementById('header-points').textContent = formatPoints(user.points);
+            document.getElementById('header-euros').textContent = formatEuros(user.points);
+            document.getElementById('header-username').textContent = user.name;
+            document.getElementById('header-role-badge').textContent = user.role === 'admin' ? 'Administrador' : 'Jugador';
+
+            const adminBtn = document.getElementById('btn-toggle-admin');
+            const adminLabel = document.getElementById('admin-toggle-label');
+            if (user.role === 'admin') {
+                adminBtn.classList.remove('hidden');
+                adminBtn.classList.add('inline-flex');
+                if (isAdminViewActive) {
+                    adminBtn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-amber-500 text-slate-950 border-amber-400 transition cursor-pointer';
+                    adminLabel.textContent = 'Vista Usuario';
+                } else {
+                    adminBtn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/40 transition cursor-pointer';
+                    adminLabel.textContent = 'Modo Admin';
+                }
+            } else {
+                adminBtn.classList.add('hidden');
+                adminBtn.classList.remove('inline-flex');
+                isAdminViewActive = false;
+            }
+
+            const playerView = document.getElementById('player-view');
+            const adminView = document.getElementById('admin-view');
+
+            if (user.role === 'admin' && isAdminViewActive) {
+                playerView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                renderAdminPanel();
+            } else {
+                playerView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                renderEvents();
+                renderSlip();
+                renderMyBets();
+                renderCommunityPulse();
+            }
+
+            renderIcons();
+        }
+
+        Object.assign(window, {
+            switchAuthTab,
+            handleLogin,
+            handleRegister,
+            logout,
+            setAdminView,
+            toggleAdminView,
+            switchAdminSection,
+            filterCategory,
+            selectOption,
+            removeSelectionFromSlip,
+            clearSlip,
+            setQuickStake,
+            setMaxStake,
+            syncMobileStakeToDesktop,
+            submitMobileQuickBet,
+            updateSlipPreview,
+            placeBet,
+            addNewOptionRow,
+            handleCreateEvent,
+            toggleLockEvent,
+            saveEventChanges,
+            deleteEvent,
+            settleEventWinner,
+            adjustUserPoints,
+            applyCustomPoints,
+            toggleAdminRole,
+            toggleBanUser,
+            saveBizumConfig,
+            openDepositModal,
+            closeDepositModal,
+            setDepositAmount,
+            selectPaymentMethod,
+            updateDepositPreview,
+            handleDepositSubmit,
+            approveTopupRequest,
+            rejectTopupRequest
+        });
+
+        window.addEventListener('load', () => {
+            initCloudSync();
+        });
+    </script>
+</body>
+</html>
